@@ -59,5 +59,27 @@ The model achieved a surprising 98.21% test accuracy using the hyperparameters:
 - Reduction ratio: 8
 
 where the freeze stages is the number of stage blocks to freeze in the backbone ConvNeXt-Tiny model, and reduction ratio reduces the connection of the fully connected layers to reduce the computational overhead. It results in ROC-AUC score of close to 1 across all classes and mostly correctly identify al classes.
+
 ![ROC Curve](./images/roc_auc%20curve.png)
+
 ![ROC Curve](./images/confusion%20matrix.png)
+
+## Acknowledgement / Citation
+This repository is an implementation from scratch of the ideas presented in:
+
+> **An Efficient Medical Image Classification Method Based on a
+Lightweight Improved ConvNeXt-Tiny Architecture**  
+> arXiv:2508.11532
+
+If you use this code in your research, please cite the original paper:
+
+```bibtex
+@misc{xia2025efficientmedicalimageclassification,
+    title={An Efficient Medical Image Classification Method Based on a Lightweight Improved ConvNeXt-Tiny Architecture}, 
+    author={Jingsong Xia and Yue Yin and Xiuhan Li},
+    year={2025},
+    eprint={2508.11532},
+    archivePrefix={arXiv},
+    primaryClass={cs.CV},
+    url={https://arxiv.org/abs/2508.11532}, 
+}

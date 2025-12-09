@@ -1,0 +1,2 @@
+# Machine Learning Models
+This repository will contain implementation of different models based on research paper or personal experimentation. It is created mostly for fun and for future personal references. This repo will be updated irregularly. Any credits will be mentioned in the model folder's README file.
