@@ -8,32 +8,52 @@ from sklearn.metrics import (
     roc_curve, auc, confusion_matrix, ConfusionMatrixDisplay
 )
 
-def plot_model_history(history):
-  # Plot losses
-  plt.figure(figsize=(6, 4))
-  plt.plot(history.epoch, history.history['logits_loss'], label='train CE')
-  plt.plot(history.epoch, history.history['val_logits_loss'], label='val CE')
-  plt.plot(history.epoch, history.history['feat_vec_loss'], label='train Lfs')
-  plt.plot(history.epoch, history.history['val_feat_vec_loss'], label='val Lfs')
-  plt.title('ICN-T losses')
-  plt.xlabel('epoch')
-  plt.ylabel('loss')
-  plt.legend()
-  plt.tight_layout()
-  plt.show()
+def plot_model_history(history: tf.keras.callbacks.History) -> None:
+    """
+    Plot training and validation loss and accuracy curves.
 
-  # Plot accuracy
-  plt.figure(figsize=(6, 4))
-  plt.plot(history.epoch, history.history['logits_accuracy'],     label='train acc')
-  plt.plot(history.epoch, history.history['val_logits_accuracy'], label='val acc')
-  plt.title('ICN-T accuracy')
-  plt.xlabel('epoch')
-  plt.ylabel('accuracy')
-  plt.legend()
-  plt.tight_layout()
-  plt.show()
+    Args:
+        history (tf.keras.callbacks.History): history instance returned
+        by model.fit() containing training metrics
+    """
+    # Plot losses
+    plt.figure(figsize=(6, 4))
+    plt.plot(history.epoch, history.history['logits_loss'], label='train CE')
+    plt.plot(history.epoch, history.history['val_logits_loss'], label='val CE')
+    plt.plot(history.epoch, history.history['feat_vec_loss'], label='train Lfs')
+    plt.plot(history.epoch, history.history['val_feat_vec_loss'], label='val Lfs')
+    plt.title('ICN-T losses')
+    plt.xlabel('epoch')
+    plt.ylabel('loss')
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
 
-def get_predictions(model, dataset):
+    # Plot accuracy
+    plt.figure(figsize=(6, 4))
+    plt.plot(history.epoch, history.history['logits_accuracy'],     label='train acc')
+    plt.plot(history.epoch, history.history['val_logits_accuracy'], label='val acc')
+    plt.title('ICN-T accuracy')
+    plt.xlabel('epoch')
+    plt.ylabel('accuracy')
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+
+def get_predictions(model: tf.keras.Model, dataset: tf.data.Dataset) -> tuple:
+    """
+    Get model predictions and true labels from a dataset
+
+    Args:
+        model (tf.keras.Model): trained keras model
+        dataset (tf.data.Dataset): tensorflow dataset
+
+    Returns:
+        tuple: three element tuple containing:
+        - np.ndarray: true class labels
+        - np.ndarray: predicted class probabilities
+        - np.ndarray: predicted class indices
+    """
     y_true, logits_list = [], []
 
     for imgs, lbs in dataset:
@@ -50,7 +70,18 @@ def get_predictions(model, dataset):
 
     return y_true, y_pred_proba, y_pred
 
-def calculate_roc_auc(model, test_dataset, classes):
+def calculate_roc_auc(model: tf.keras.Model, test_dataset: tf.data.Dataset, classes: list) -> tuple:
+    """
+    Calculate the ROC curves and AUC scores for multi-class classification
+
+    Args:
+        model (tf.keras.Model): trained keras model
+        test_dataset (tf.data.Dataset): tensorflow dataset
+        classes (list): list of class labels
+
+    Returns:
+        tuple: _description_
+    """
     n_classes = len(classes)
     y_true, y_pred_proba, y_pred = get_predictions(model, test_dataset)
 
@@ -81,7 +112,16 @@ def calculate_roc_auc(model, test_dataset, classes):
 
     return fpr, tpr, roc_auc, y_true, y_pred_proba, y_pred
 
-def plot_roc_curves(fpr, tpr, roc_auc, classes):
+def plot_roc_curves(fpr: dict, tpr: dict, roc_auc: dict, classes: list) -> None:
+    """
+    Plot ROC curves for each class with AUC scores
+
+    Args:
+        fpr (dict): false positive rates for each class
+        tpr (dict): true positive rates for each class
+        roc_auc (dict): AUC scores for each class
+        classes (list): list of class labels
+    """
     plt.figure(figsize=(6, 5))
 
     # Plot individual classes
@@ -103,7 +143,17 @@ def plot_roc_curves(fpr, tpr, roc_auc, classes):
     plt.tight_layout()
     plt.show()
 
-def plot_confusion_matrix(y_true, y_pred, classes, title='Confusion matrix (ICN-T)'):
+def plot_confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray,
+                          classes: list, title: str = 'Confusion matrix (ICN-T)') -> None:
+    """
+    Plot confusion matrix for classification results
+
+    Args:
+        y_true (np.ndarray): true class labels
+        y_pred (np.ndarray): predicted class labels
+        classes (list): list of class labels
+        title (str, optional): Plot title. Defaults to 'Confusion matrix (ICN-T)'.
+    """
     cm = confusion_matrix(y_true, y_pred, labels=np.arange(len(classes)))
 
     disp = ConfusionMatrixDisplay(confusion_matrix=cm,
@@ -113,6 +163,16 @@ def plot_confusion_matrix(y_true, y_pred, classes, title='Confusion matrix (ICN-
     plt.tight_layout()
     plt.show()
 
-def evaluate_test_set(model, test_ds):
+def evaluate_test_set(model: tf.keras.Model, test_ds: tf.data.Dataset) -> float:
+    """
+    Evaluate model accuracy using test dataset
+
+    Args:
+        model (tf.keras.Model): trained keras model
+        test_ds (tf.data.Dataset): test dataset for evaluation
+
+    Returns:
+        float: test accuracy score
+    """
     results = model.evaluate(test_ds, verbose=1, return_dict=True)
     return results['accuracy']

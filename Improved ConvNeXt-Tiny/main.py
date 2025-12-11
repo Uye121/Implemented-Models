@@ -13,6 +13,16 @@ from google.colab import drive
 drive.mount('/content/drive')
 
 def preprocess_data(data_dir: str) -> tuple[tf.data.Dataset, tf.data.Dataset, tf.data.Dataset]:
+    """
+    Preprocess the image dataset
+
+    Args:
+        data_dir (str): the directory of the dataset
+
+    Returns:
+        tuple[tf.data.Dataset, tf.data.Dataset, tf.data.Dataset]: the processed training, validation,
+        and test dataset
+    """
     batch_size = 32
     seed = 2022
     input_shape = (224, 224)
